@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { adminTab, type AdminTab } from "@/lib/admin-tab";
 import { AdminNav } from "@/components/admin-nav";
 import { LogoutButton } from "@/components/logout-button";
@@ -23,6 +24,8 @@ export function AdminTabs({
   server: React.ReactNode;
 }) {
   const [tab, setTab] = useState<AdminTab>(initialTab);
+  const pathname = usePathname();
+  const bereich = useSearchParams().get("bereich") ?? "";
 
   useEffect(() => {
     function onPopState() {
@@ -32,6 +35,11 @@ export function AdminTabs({
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  useEffect(() => {
+    if (pathname !== "/admin") return;
+    setTab(adminTab(bereich || undefined));
+  }, [pathname, bereich]);
 
   function select(next: AdminTab) {
     setTab(next);
@@ -60,7 +68,7 @@ export function AdminTabs({
             : "Festplatte, Arbeitsspeicher und die Bilder auf diesem Server. Von hier aus könnt ihr den GitHub-Branch wählen und die Website aktualisieren.";
 
   return (
-    <div>
+    <AdminNav current={tab} pending={pending} onSelect={select}>
       <div className="flex flex-col gap-4 print:hidden sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-4xl text-bronze sm:text-5xl">{title}</h1>
@@ -76,11 +84,9 @@ export function AdminTabs({
         </div>
       </div>
 
-      <AdminNav current={tab} pending={pending} onSelect={select} />
-
       <div className="mt-8">
         {tab === "rsvp" ? rsvp : tab === "photos" ? photos : tab === "game" ? game : tab === "settings" ? settings : server}
       </div>
-    </div>
+    </AdminNav>
   );
 }

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminNav } from "@/components/admin-nav";
 import { LogoutButton } from "@/components/logout-button";
+import { LoadingSpinner } from "@/components/loading-spinner";
+import { EmptyState } from "@/components/empty-state";
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
@@ -273,7 +275,7 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
   }
 
   return (
-    <div>
+    <AdminNav current="seating" pending={pending}>
       <div className="flex flex-col gap-4 print:hidden sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-4xl text-bronze sm:text-5xl">Sitzplan</h1>
@@ -293,12 +295,11 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
         </div>
       </div>
 
-      <AdminNav current="seating" pending={pending} />
-
       {error ? (
-        <p role="alert" className="mt-4 border border-wine/30 bg-wine/5 px-3 py-2 text-wine print:hidden">
-          {error}
-        </p>
+        <div role="alert" className="mt-4 flex items-center gap-3 rounded-xl border border-wine/40 bg-wine/8 px-4 py-3 text-wine print:hidden">
+          <span className="text-lg">⚠️</span>
+          <p>{error}</p>
+        </div>
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2 print:hidden">
@@ -306,16 +307,18 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
           type="button"
           disabled={busy}
           onClick={() => save({ action: "addTable", shape: "round" })}
-          className="rounded-xl border border-wine bg-wine px-4 py-2 text-sm text-paper hover:bg-wine-deep disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl border border-wine bg-wine px-4 py-2 text-sm text-paper hover:bg-wine-deep disabled:opacity-60"
         >
+          {busy && <LoadingSpinner size="sm" />}
           Runder Tisch
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={() => save({ action: "addTable", shape: "rect" })}
-          className="rounded-xl border border-wine px-4 py-2 text-sm text-wine hover:bg-wine hover:text-paper disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl border border-wine px-4 py-2 text-sm text-wine hover:bg-wine hover:text-paper disabled:opacity-60"
         >
+          {busy && <LoadingSpinner size="sm" />}
           Eckiger Tisch
         </button>
       </div>
@@ -333,8 +336,8 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
         />
       ) : null}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside data-unseated className="border border-line bg-paper p-4 print:hidden">
+      <div className="mt-6 flex flex-col gap-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside data-unseated className="order-2 border border-line bg-paper p-4 print:hidden lg:order-1">
           <h2 className="font-serif text-2xl text-bronze">Ohne Platz</h2>
           <p className="mt-1 text-sm text-ink-soft">
             {plan.unseated.length === 0 ? "Alle Gäste mit Zusage sitzen." : `${plan.unseated.length} Gäste noch ohne Platz.`}
@@ -377,16 +380,23 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
 
         <div
           ref={canvasRef}
-          className="relative overflow-auto border border-line bg-cream print:overflow-visible print:border-0"
+          className="order-1 relative overflow-auto border border-line bg-cream print:overflow-visible print:border-0 lg:order-2 lg:min-h-[600px]"
         >
           <p className="hidden px-4 pt-4 text-center font-script text-4xl text-bronze print:block">Helen & Oliver</p>
-          <div className="relative" style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT }}>
+          <div
+            className={plan.tables.length === 0 ? "relative flex items-center justify-center" : "relative"}
+            style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT, minHeight: "600px" }}
+          >
             {plan.tables.length === 0 ? (
-              <p className="absolute left-8 top-8 font-serif text-2xl text-ink-soft print:hidden">
-                Noch keine Tische. Legt zuerst einen Tisch an.
-              </p>
+              <div className="print:hidden">
+                <EmptyState
+                  icon="🪑"
+                  title="Noch keine Tische"
+                  description="Fügen Sie über die Schaltflächen oben einen runden oder eckigen Tisch hinzu, um zu beginnen."
+                />
+              </div>
             ) : null}
-            {plan.tables.map((table) => (
+            {plan.tables.length > 0 ? plan.tables.map((table) => (
               <TableCard
                 key={table.id}
                 table={table}
@@ -396,7 +406,7 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
                 onTablePointerDown={onTablePointerDown}
                 onGuestPointerDown={onGuestPointerDown}
               />
-            ))}
+            )) : null}
           </div>
         </div>
       </div>
@@ -409,7 +419,7 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
           {drag.guest.name}
         </div>
       ) : null}
-    </div>
+    </AdminNav>
   );
 }
 

@@ -3,9 +3,18 @@
 import { useState } from "react";
 import { wedding } from "@/lib/content";
 import { parseRsvp, type EventChoice, type MealOption, type RsvpFieldRules } from "@/lib/rsvp";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-line bg-cream px-4 py-3 text-ink shadow-[0_1px_2px_rgba(74,48,28,0.04)] transition-[border-color,box-shadow] duration-200 focus-visible:border-wine/50";
+
+function fieldClassWithState(error: boolean, touched: boolean, hasValue: boolean) {
+  let borderClass = "border-line";
+  if (touched && error) borderClass = "border-wine/50 bg-wine/5";
+  else if (touched && hasValue) borderClass = "border-olive/50 bg-olive/5";
+
+  return `${fieldClass} ${borderClass}`;
+}
 
 type ExtraGuest = {
   firstName: string;
@@ -49,6 +58,16 @@ function extraGuestNote(fields: RsvpFieldRules) {
   if (optionalNames.length === 0) return duty;
   if (optionalNames.length === 1) return `${duty} Der ${optionalNames[0]} ist freiwillig.`;
   return `${duty} ${listDe(optionalNames)} sind freiwillig.`;
+}
+
+function FieldError({ error, touched }: { error: string; touched: boolean }) {
+  if (!touched || !error) return null;
+  return <p className="mt-1.5 flex items-center gap-1.5 text-sm text-wine">{error}</p>;
+}
+
+function FieldSuccess({ value, touched }: { value: string; touched: boolean }) {
+  if (!touched || !value) return null;
+  return <p className="mt-1.5 text-sm text-olive">✓ Fertig</p>;
 }
 
 function MealField({
@@ -128,7 +147,32 @@ export function RsvpForm({ meals, fields }: { meals: readonly MealOption[]; fiel
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<"yes" | "no" | null>(null);
+
+  // Validation state - track which fields have been touched
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+
+  // Field validation helpers
+  function getFieldError(fieldName: string, value: string | null, isRequired: boolean): string {
+    if (!value || !value.toString().trim()) {
+      return isRequired ? "Dieses Feld ist erforderlich." : "";
+    }
+    if (fieldName === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Bitte geben Sie eine gültige E-Mail-Adresse an.";
+    }
+    return "";
+  }
+
+  function handleFieldBlur(fieldName: string) {
+    setTouched((prev) => ({ ...prev, [fieldName]: true }));
+  }
+
+  const firstNameError = getFieldError("firstName", firstName, fields.firstNameRequired);
+  const lastNameError = getFieldError("lastName", lastName, fields.lastNameRequired);
+  const emailError = getFieldError("email", email, fields.emailRequired);
+  const isFirstNameValid = !firstNameError;
+  const isLastNameValid = !lastNameError;
+  const isEmailValid = !emailError;
 
   if (done) {
     const greeting = displayName ? `Danke, ${displayName}.` : "Danke.";
@@ -249,8 +293,13 @@ export function RsvpForm({ meals, fields }: { meals: readonly MealOption[]; fiel
             required={fields.firstNameRequired}
             value={firstName}
             onChange={(event) => setFirstName(event.target.value)}
-            className={fieldClass}
+            onBlur={() => handleFieldBlur("firstName")}
+            aria-invalid={touched.firstName && !!firstNameError}
+            aria-describedby={touched.firstName && firstNameError ? "first-name-error" : undefined}
+            className={fieldClassWithState(!!firstNameError, touched.firstName, !!firstName)}
           />
+          <FieldError error={firstNameError} touched={touched.firstName} />
+          <FieldSuccess value={firstName} touched={touched.firstName} />
         </div>
         <div>
           <label htmlFor="last-name" className="text-sm font-medium">
@@ -263,8 +312,13 @@ export function RsvpForm({ meals, fields }: { meals: readonly MealOption[]; fiel
             required={fields.lastNameRequired}
             value={lastName}
             onChange={(event) => setLastName(event.target.value)}
-            className={fieldClass}
+            onBlur={() => handleFieldBlur("lastName")}
+            aria-invalid={touched.lastName && !!lastNameError}
+            aria-describedby={touched.lastName && lastNameError ? "last-name-error" : undefined}
+            className={fieldClassWithState(!!lastNameError, touched.lastName, !!lastName)}
           />
+          <FieldError error={lastNameError} touched={touched.lastName} />
+          <FieldSuccess value={lastName} touched={touched.lastName} />
         </div>
       </div>
 
@@ -280,8 +334,13 @@ export function RsvpForm({ meals, fields }: { meals: readonly MealOption[]; fiel
           required={fields.emailRequired}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className={fieldClass}
+          onBlur={() => handleFieldBlur("email")}
+          aria-invalid={touched.email && !!emailError}
+          aria-describedby={touched.email && emailError ? "email-error" : undefined}
+          className={fieldClassWithState(!!emailError, touched.email, !!email)}
         />
+        <FieldError error={emailError} touched={touched.email} />
+        <FieldSuccess value={email} touched={touched.email} />
         {fields.emailRequired ? null : (
           <p className="mt-1 text-sm text-ink-soft">
             Freiwillig. Wenn ihr eine E-Mail angebt, schicken wir euch eine Bestätigungsmail.
@@ -435,8 +494,9 @@ export function RsvpForm({ meals, fields }: { meals: readonly MealOption[]; fiel
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-wine px-6 py-3.5 text-paper shadow-[0_12px_28px_-16px_rgba(122,46,42,0.9)] transition duration-200 hover:bg-wine-deep disabled:opacity-60 sm:w-auto"
+        className="inline-flex items-center gap-2 rounded-xl bg-wine px-6 py-3.5 text-paper shadow-[0_12px_28px_-16px_rgba(122,46,42,0.9)] transition duration-200 hover:bg-wine-deep disabled:opacity-60"
       >
+        {pending && <LoadingSpinner size="sm" />}
         {pending ? "Wird gesendet…" : "Antwort senden"}
       </button>
       </form>

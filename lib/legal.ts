@@ -11,6 +11,7 @@ export const PLAYER_COOKIE = "oli_helen_player";
 export const ADMIN_COOKIE = "oli_helen_admin";
 export const SAVE_THE_DATE_KEY = "save-the-date-dismissed";
 export const COOKIE_NOTICE_KEY = "oli_helen_cookie_notice";
+export const ADMIN_NAV_KEY = "oli_helen_admin_nav";
 
 export type StorageNote = {
   name: string;
@@ -48,6 +49,12 @@ export const storageNotes = [
     name: COOKIE_NOTICE_KEY,
     where: "localStorage",
     purpose: "Merkt sich, dass dieser Hinweis bestätigt wurde, damit er nicht auf jeder Seite wieder erscheint.",
+    duration: "Bis die Website-Daten im Browser gelöscht werden",
+  },
+  {
+    name: ADMIN_NAV_KEY,
+    where: "localStorage",
+    purpose: "Merkt sich im Verwaltungsbereich, ob die seitliche Navigation eingeklappt ist.",
     duration: "Bis die Website-Daten im Browser gelöscht werden",
   },
 ] as const satisfies readonly StorageNote[];

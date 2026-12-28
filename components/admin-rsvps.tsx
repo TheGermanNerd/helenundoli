@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RsvpRow } from "@/lib/db";
 import { eventLabel, managedGuests, mealLabel, type MealOption } from "@/lib/rsvp";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 type AdminRow = RsvpRow & { received: string };
 
@@ -95,7 +97,13 @@ export function AdminRsvps({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="mt-10 font-serif text-2xl text-ink-soft">Noch keine Antworten.</p>
+        <div className="mt-10">
+          <EmptyState
+            icon="📝"
+            title="Noch keine Antworten"
+            description="Die Gäste können sich bald eintragen. Hier sehen Sie dann alle Rückmeldungen."
+          />
+        </div>
       ) : (
         <GuestTable
           rows={rows.filter((row) => matchesQuery(row, query))}
@@ -151,7 +159,13 @@ function GuestTable({
         className="w-52 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-soft print:hidden"
       />
       {rows.length === 0 ? (
-        <p className="mt-6 font-serif text-2xl text-ink-soft">Keine passenden Gäste.</p>
+        <div className="mt-6">
+          <EmptyState
+            icon="🔍"
+            title="Keine passenden Gäste"
+            description="Versuchen Sie einen anderen Suchbegriff."
+          />
+        </div>
       ) : (
         <div className="mt-3 overflow-x-auto border border-line bg-paper print:mt-0">
           <table className="w-full min-w-[70rem] text-left text-sm">
