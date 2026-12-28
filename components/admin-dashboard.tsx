@@ -61,7 +61,6 @@ export function AdminDashboard({
   return (
     <AdminTabs
       initialTab={initialTab}
-      pending={photos.filter((photo) => photo.status === "pending").length}
       rsvp={
         <AdminRsvps
           rows={rows.map((row) => ({ ...row, received: formatTimestamp(row.created_at) }))}

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { adminTab, type AdminTab } from "@/lib/admin-tab";
 import { ADMIN_NAV_KEY } from "@/lib/legal";
-import type { AdminTab } from "@/lib/admin-tab";
 
 const areas: { href: string; id: AdminTab | "seating"; label: string }[] = [
   { href: "/admin", id: "rsvp", label: "Antworten" },
@@ -15,16 +16,20 @@ const areas: { href: string; id: AdminTab | "seating"; label: string }[] = [
 ];
 
 export function AdminNav({
-  current,
-  pending,
-  onSelect,
+  pending = 0,
   children,
 }: {
-  current: AdminTab | "seating";
-  pending: number;
-  onSelect?: (tab: AdminTab) => void;
+  pending?: number;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const bereich = useSearchParams().get("bereich") ?? "";
+  const current =
+    pathname === "/admin/sitzplan" || pathname.startsWith("/admin/sitzplan/")
+      ? "seating"
+      : pathname === "/admin"
+        ? adminTab(bereich || undefined)
+        : null;
   const [isOpen, setIsOpen] = useState(true);
 
   useEffect(() => {
@@ -35,16 +40,13 @@ export function AdminNav({
     }
   }, []);
 
-  function toggle() {
-    setIsOpen((value) => {
-      const next = !value;
-      try {
-        localStorage.setItem(ADMIN_NAV_KEY, next ? "0" : "1");
-      } catch {
-        // The menu can still toggle for this view if the browser blocks storage.
-      }
-      return next;
-    });
+  function setOpen(next: boolean) {
+    setIsOpen(next);
+    try {
+      localStorage.setItem(ADMIN_NAV_KEY, next ? "0" : "1");
+    } catch {
+      // The menu can still toggle for this view if the browser blocks storage.
+    }
   }
 
   return (
@@ -53,86 +55,72 @@ export function AdminNav({
       {isOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/20 lg:hidden print:hidden"
-          onClick={() => setIsOpen(false)}
+          onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      <div className="flex min-h-screen bg-linen print:block">
-        {/* Sidebar */}
-        <aside
-          className={`fixed top-0 left-0 h-screen z-40 w-64 bg-paper border-r border-line transition-transform duration-300 ease-in-out print:hidden ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:static lg:translate-x-0 lg:h-auto`}
-        >
-        <nav aria-label="Bereiche" className="flex flex-col h-full">
-          {/* Header with close button */}
-          <div className="flex items-center justify-between p-4 border-b border-line lg:border-0">
-            <h2 className="font-serif text-lg text-bronze">Admin</h2>
+      <div className="flex flex-col min-h-screen bg-linen print:block">
+        {/* Top Header with Hamburger */}
+        <header className="sticky top-0 z-50 bg-paper border-b border-line print:hidden">
+          <div className="flex items-center justify-between px-4 py-3 sm:px-6">
+            {/* Hamburger Button */}
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
-              className="lg:hidden p-2 rounded-lg hover:bg-linen text-ink"
-              aria-label="Menü schließen"
+              onClick={() => setOpen(!isOpen)}
+              className="lg:hidden p-2 rounded-lg hover:bg-linen text-ink transition-colors"
+              aria-label={isOpen ? "Menü schließen" : "Menü öffnen"}
+              aria-expanded={isOpen}
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
+
+            {/* Title */}
+            <h1 className="font-serif text-xl text-bronze flex-1 text-center lg:text-left lg:ml-4">Admin</h1>
+
+            {/* Spacer for alignment */}
+            <div className="w-10 lg:hidden" />
           </div>
+        </header>
 
-          {/* Navigation items */}
-          <ul className="flex flex-col gap-2 p-4 overflow-y-auto flex-1">
-            {areas.map((area) => {
-              const selected = current === area.id;
-              const label = area.id === "photos" && pending > 0 ? `Bilder (${pending})` : area.label;
-              const className = `block w-full rounded-xl border px-4 py-2 text-left text-sm transition-colors ${
-                selected ? "border-wine bg-wine text-paper shadow-md" : "border-line bg-paper text-ink hover:border-wine hover:bg-cream"
-              }`;
+        {/* Main Content Area */}
+        <div className="flex flex-1">
+          {/* Sidebar */}
+          <aside
+            className={`fixed top-16 left-0 bottom-0 z-40 w-64 bg-paper border-r border-line transition-transform duration-300 ease-in-out overflow-y-auto print:hidden ${
+              isOpen ? "translate-x-0" : "-translate-x-full"
+            } lg:static lg:top-0 lg:translate-x-0 lg:border-t-0`}
+          >
+            <nav aria-label="Bereiche" className="flex flex-col h-full p-4">
+              {/* Navigation items */}
+              <ul className="flex flex-col gap-2">
+                {areas.map((area) => {
+                  const selected = current === area.id;
+                  const label = area.id === "photos" && pending > 0 ? `Bilder (${pending})` : area.label;
+                  const className = `block w-full rounded-xl border px-4 py-2 text-left text-sm transition-colors ${
+                    selected ? "border-wine bg-wine text-paper shadow-md" : "border-line bg-paper text-ink hover:border-wine hover:bg-cream"
+                  }`;
 
-              if (area.id !== "seating" && onSelect && current !== "seating") {
-                const tab = area.id;
-                return (
-                  <li key={area.id}>
-                    <button type="button" aria-current={selected ? "page" : undefined} onClick={() => onSelect(tab)} className={className}>
-                      {label}
-                    </button>
-                  </li>
-                );
-              }
+                  return (
+                    <li key={area.id}>
+                      <Link href={area.href} aria-current={selected ? "page" : undefined} onClick={() => setOpen(false)} className={className}>
+                        {label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </aside>
 
-              return (
-                <li key={area.id}>
-                  <Link href={area.href} aria-current={selected ? "page" : undefined} className={className}>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </aside>
-
-        {/* Main content */}
-        <div className="flex-1 flex flex-col print:block">
-          <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
+          {/* Main content */}
+          <div className="flex-1 flex flex-col">
+            <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
+          </div>
         </div>
       </div>
-
-      {/* Toggle button - outside main layout */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 left-6 z-50 lg:hidden p-3 rounded-full bg-wine text-paper shadow-lg hover:bg-wine-deep transition-opacity duration-300 ${
-          isOpen ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-auto"
-        } print:hidden`}
-        aria-label="Menü öffnen"
-        aria-expanded={isOpen}
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
     </>
   );
 }

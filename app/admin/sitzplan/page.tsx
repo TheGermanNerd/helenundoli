@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
-import { listPhotos } from "@/lib/photos";
 import { loadSeatingPlan } from "@/lib/seating";
 import { AdminFrame } from "@/components/admin-frame";
 import { AdminLogin } from "@/components/admin-login";
@@ -38,11 +37,10 @@ async function SeatingContent() {
   }
 
   await connection();
-  const pending = listPhotos().filter((photo) => photo.status === "pending").length;
 
   return (
     <AdminFrame wide>
-      <AdminSeating initialPlan={loadSeatingPlan()} pending={pending} />
+      <AdminSeating initialPlan={loadSeatingPlan()} />
     </AdminFrame>
   );
 }

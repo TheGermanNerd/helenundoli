@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Great_Vibes, Source_Sans_3 } from "next/font/google";
 import { connection } from "next/server";
+import { AdminNav } from "@/components/admin-nav";
 import { CookieNotice } from "@/components/cookie-notice";
 import { SaveTheDate } from "@/components/save-the-date";
+import { listPhotos } from "@/lib/photos";
 import { saveTheDateEnabled } from "@/lib/site-settings";
 import "./globals.css";
 
@@ -38,7 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${serif.variable} ${sans.variable} ${script.variable} h-full antialiased`}>
       <body className="min-h-full bg-linen font-sans text-ink">
-        {children}
+        <Suspense fallback={<p className="p-6 text-ink-soft">Die Seite wird geladen…</p>}>
+          <SiteMenu>{children}</SiteMenu>
+        </Suspense>
         <CookieNotice />
         <Suspense fallback={null}>
           <SaveTheDateGate />
@@ -46,6 +50,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
+}
+
+async function SiteMenu({ children }: { children: React.ReactNode }) {
+  await connection();
+  let pending = 0;
+  try {
+    pending = listPhotos().filter((photo) => photo.status === "pending").length;
+  } catch {
+    pending = 0;
+  }
+  return <AdminNav pending={pending}>{children}</AdminNav>;
 }
 
 async function SaveTheDateGate() {

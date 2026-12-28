@@ -3,12 +3,10 @@
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { adminTab, type AdminTab } from "@/lib/admin-tab";
-import { AdminNav } from "@/components/admin-nav";
 import { LogoutButton } from "@/components/logout-button";
 
 export function AdminTabs({
   initialTab,
-  pending,
   rsvp,
   photos,
   game,
@@ -16,7 +14,6 @@ export function AdminTabs({
   server,
 }: {
   initialTab: AdminTab;
-  pending: number;
   rsvp: React.ReactNode;
   photos: React.ReactNode;
   game: React.ReactNode;
@@ -68,7 +65,7 @@ export function AdminTabs({
             : "Festplatte, Arbeitsspeicher und die Bilder auf diesem Server. Von hier aus könnt ihr den GitHub-Branch wählen und die Website aktualisieren.";
 
   return (
-    <AdminNav current={tab} pending={pending} onSelect={select}>
+    <div>
       <div className="flex flex-col gap-4 print:hidden sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-4xl text-bronze sm:text-5xl">{title}</h1>
@@ -87,6 +84,6 @@ export function AdminTabs({
       <div className="mt-8">
         {tab === "rsvp" ? rsvp : tab === "photos" ? photos : tab === "game" ? game : tab === "settings" ? settings : server}
       </div>
-    </AdminNav>
+    </div>
   );
 }

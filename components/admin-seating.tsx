@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AdminNav } from "@/components/admin-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { EmptyState } from "@/components/empty-state";
@@ -113,7 +112,7 @@ function canvasPoint(canvas: HTMLDivElement | null, event: React.PointerEvent | 
   };
 }
 
-export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPlan; pending: number }) {
+export function AdminSeating({ initialPlan }: { initialPlan: SeatingPlan }) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState(initialPlan);
   const [selectedId, setSelectedId] = useState<number | null>(initialPlan.tables[0]?.id ?? null);
@@ -275,7 +274,7 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
   }
 
   return (
-    <AdminNav current="seating" pending={pending}>
+    <div>
       <div className="flex flex-col gap-4 print:hidden sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-serif text-4xl text-bronze sm:text-5xl">Sitzplan</h1>
@@ -419,7 +418,7 @@ export function AdminSeating({ initialPlan, pending }: { initialPlan: SeatingPla
           {drag.guest.name}
         </div>
       ) : null}
-    </AdminNav>
+    </div>
   );
 }
 
