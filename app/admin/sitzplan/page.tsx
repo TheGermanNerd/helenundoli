@@ -32,7 +32,7 @@ async function SeatingContent() {
   if (!signedIn) {
     return (
       <AdminFrame>
-        <AdminLogin />
+        <AdminLogin title="Sitzplan" />
       </AdminFrame>
     );
   }

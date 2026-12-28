@@ -98,11 +98,11 @@ function nextTableName() {
 
 function nextTablePosition() {
   const count = getDb().prepare("SELECT COUNT(*) AS count FROM seating_tables").get() as { count: number };
-  const column = count.count % 4;
-  const row = Math.floor(count.count / 4);
+  const column = count.count % 3;
+  const row = Math.floor(count.count / 3);
   return {
-    x: 80 + column * 280,
-    y: 80 + row * 260,
+    x: 40 + column * 340,
+    y: 40 + row * 340,
   };
 }
 

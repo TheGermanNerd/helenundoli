@@ -16,8 +16,8 @@ import {
 } from "@/lib/seating-types";
 
 const TABLE_SIZE = 168;
-const SEAT_SIZE = 72;
-const FRAME = 250;
+const SEAT_SIZE = 64;
+const FRAME = 300;
 
 type SaveBody =
   | { action: "addTable"; shape: TableShape }
@@ -65,28 +65,39 @@ function seatOffset(shape: TableShape, index: number, count: number) {
     };
   }
 
-  const perimeter = index / count;
   const width = TABLE_SIZE + 24;
   const height = TABLE_SIZE * 0.62;
   const left = (FRAME - width) / 2;
   const top = (FRAME - height) / 2;
-  const edge = perimeter * 2 * (width + height);
-  let x = left;
-  let y = top;
-  if (edge < width) {
-    x = left + edge;
-    y = top - SEAT_SIZE + 8;
-  } else if (edge < width + height) {
-    x = left + width - 8;
-    y = top + (edge - width);
-  } else if (edge < width * 2 + height) {
-    x = left + width - (edge - width - height);
-    y = top + height - 8;
-  } else {
-    x = left - SEAT_SIZE + 8;
-    y = top + height - (edge - width * 2 - height);
+  const longSide = Math.max(1, Math.round(count * 0.375));
+  const topCount = Math.min(longSide, count);
+  const bottomCount = Math.min(longSide, Math.max(0, count - topCount));
+  const remaining = count - topCount - bottomCount;
+  const rightCount = Math.ceil(remaining / 2);
+  const leftCount = remaining - rightCount;
+
+  function along(start: number, length: number, slots: number, slot: number) {
+    if (slots <= 1) return start + length / 2;
+    return start + ((slot + 0.5) * length) / slots;
   }
-  return { x: x - SEAT_SIZE / 2 + 8, y: y - SEAT_SIZE / 2 + 8 };
+
+  let cx = FRAME / 2;
+  let cy = FRAME / 2;
+  if (index < topCount) {
+    cx = along(left, width, topCount, index);
+    cy = top - SEAT_SIZE / 2 - 8;
+  } else if (index < topCount + rightCount) {
+    cx = left + width + SEAT_SIZE / 2 + 8;
+    cy = along(top, height, rightCount, index - topCount);
+  } else if (index < topCount + rightCount + bottomCount) {
+    cx = along(left, width, bottomCount, index - topCount - rightCount);
+    cy = top + height + SEAT_SIZE / 2 + 8;
+  } else {
+    cx = left - SEAT_SIZE / 2 - 8;
+    cy = along(top, height, leftCount, index - topCount - rightCount - bottomCount);
+  }
+
+  return { x: cx - SEAT_SIZE / 2, y: cy - SEAT_SIZE / 2 };
 }
 
 function canvasPoint(canvas: HTMLDivElement | null, event: React.PointerEvent | PointerEvent) {
@@ -479,7 +490,7 @@ function TableCard({
 }) {
   return (
     <div
-      className="absolute touch-none"
+      className={`absolute touch-none ${selected ? "z-10" : "z-0"}`}
       style={{ left: table.x, top: table.y, width: FRAME, height: FRAME }}
       onPointerDown={(event) => onTablePointerDown(event, table)}
       onClick={onSelect}
