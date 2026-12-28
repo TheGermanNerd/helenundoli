@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminTab, type AdminTab } from "@/lib/admin-tab";
+import { AdminNav } from "@/components/admin-nav";
 import { LogoutButton } from "@/components/logout-button";
 
 export function AdminTabs({
@@ -37,7 +38,6 @@ export function AdminTabs({
     const query = next === "rsvp" ? "/admin" : `/admin?bereich=${next}`;
     window.history.replaceState(null, "", query);
   }
-  const photosLabel = pending > 0 ? `Bilder (${pending})` : "Bilder";
   const title =
     tab === "rsvp"
       ? "Antworten"
@@ -76,33 +76,7 @@ export function AdminTabs({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2 print:hidden" role="tablist" aria-label="Bereiche">
-        {(
-          [
-            ["rsvp", "Antworten"],
-            ["photos", photosLabel],
-            ["game", "Spiel"],
-            ["settings", "Einstellungen"],
-            ["server", "Server"],
-          ] as const
-        ).map(([value, label]) => {
-          const selected = tab === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => select(value)}
-              className={`rounded-xl border px-4 py-2 text-sm ${
-                selected ? "border-wine bg-wine text-paper" : "border-line bg-paper text-ink hover:border-wine"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <AdminNav current={tab} pending={pending} onSelect={select} />
 
       <div className="mt-8">
         {tab === "rsvp" ? rsvp : tab === "photos" ? photos : tab === "game" ? game : tab === "settings" ? settings : server}

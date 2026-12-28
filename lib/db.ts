@@ -29,7 +29,7 @@ const globalForDb = globalThis as unknown as {
   __schemaVersion?: number;
 };
 
-const SCHEMA_VERSION = 18;
+const SCHEMA_VERSION = 19;
 
 function ensureSchema(database: Database.Database) {
   database.exec(`
@@ -106,6 +106,22 @@ function ensureSchema(database: Database.Database) {
       id INTEGER PRIMARY KEY CHECK (id = 1),
       save_the_date INTEGER NOT NULL DEFAULT 1 CHECK (save_the_date IN (0, 1)),
       access_minutes INTEGER NOT NULL DEFAULT 1440 CHECK (access_minutes BETWEEN 1 AND 1440)
+    );
+    CREATE TABLE IF NOT EXISTS seating_tables (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      shape TEXT NOT NULL CHECK (shape IN ('round', 'rect')),
+      seat_count INTEGER NOT NULL CHECK (seat_count BETWEEN 1 AND 20),
+      x REAL NOT NULL,
+      y REAL NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS seating_assignments (
+      table_id INTEGER NOT NULL REFERENCES seating_tables(id) ON DELETE CASCADE,
+      seat_index INTEGER NOT NULL,
+      rsvp_id INTEGER NOT NULL,
+      guest_index INTEGER NOT NULL,
+      PRIMARY KEY (table_id, seat_index),
+      UNIQUE (rsvp_id, guest_index)
     );
   `);
   const columns = database.prepare("PRAGMA table_info(game_settings)").all() as { name: string }[];
@@ -271,6 +287,30 @@ function eventValue(guests: ManagedGuest[]) {
   return JSON.stringify(guests.map((guest) => guest.event));
 }
 
+function dropSeatingForRsvp(rsvpId: number) {
+  getDb().prepare("DELETE FROM seating_assignments WHERE rsvp_id = ?").run(rsvpId);
+}
+
+function dropDeclinedSeating(rsvpId: number, guests: ManagedGuest[]) {
+  const drop = getDb().prepare("DELETE FROM seating_assignments WHERE rsvp_id = ? AND guest_index = ?");
+  guests.forEach((guest, guestIndex) => {
+    if (!guest.attending) drop.run(rsvpId, guestIndex);
+  });
+}
+
+function shiftSeatingAfterGuestRemoved(rsvpId: number, removedIndex: number) {
+  const database = getDb();
+  database.prepare("DELETE FROM seating_assignments WHERE rsvp_id = ? AND guest_index = ?").run(rsvpId, removedIndex);
+  database
+    .prepare("UPDATE seating_assignments SET guest_index = -guest_index WHERE rsvp_id = ? AND guest_index > ?")
+    .run(rsvpId, removedIndex);
+  database
+    .prepare(
+      "UPDATE seating_assignments SET guest_index = -guest_index - 1 WHERE rsvp_id = ? AND guest_index < 0",
+    )
+    .run(rsvpId);
+}
+
 function writeAttendance(id: number, guests: ManagedGuest[]) {
   const coming = guests.filter((guest) => guest.attending).length;
   getDb()
@@ -285,6 +325,7 @@ function writeAttendance(id: number, guests: ManagedGuest[]) {
       guestCount: coming,
       attending: coming > 0 ? 1 : 0,
     });
+  dropDeclinedSeating(id, guests);
 }
 
 function writeGuests(id: number, guests: ManagedGuest[]) {
@@ -305,9 +346,11 @@ function writeGuests(id: number, guests: ManagedGuest[]) {
       guestCount: coming,
       attending: coming > 0 ? 1 : 0,
     });
+  dropDeclinedSeating(id, guests);
 }
 
 function deleteRsvpRow(id: number) {
+  dropSeatingForRsvp(id);
   return getDb().prepare("DELETE FROM rsvps WHERE id = ?").run(id).changes > 0;
 }
 
@@ -355,6 +398,7 @@ export function removeGuest(id: number, index: number) {
     return { ok: true as const };
   }
 
+  shiftSeatingAfterGuestRemoved(id, index);
   writeGuests(id, remaining);
   return { ok: true as const };
 }
