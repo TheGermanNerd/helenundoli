@@ -90,11 +90,13 @@ function seatOffset(shape: TableShape, index: number, count: number) {
     cx = left + width + SEAT_SIZE / 2 + 8;
     cy = along(top, height, rightCount, index - topCount);
   } else if (index < topCount + rightCount + bottomCount) {
-    cx = along(left, width, bottomCount, index - topCount - rightCount);
+    const slot = index - topCount - rightCount;
+    cx = along(left, width, bottomCount, bottomCount - 1 - slot);
     cy = top + height + SEAT_SIZE / 2 + 8;
   } else {
+    const slot = index - topCount - rightCount - bottomCount;
     cx = left - SEAT_SIZE / 2 - 8;
-    cy = along(top, height, leftCount, index - topCount - rightCount - bottomCount);
+    cy = along(top, height, leftCount, leftCount - 1 - slot);
   }
 
   return { x: cx - SEAT_SIZE / 2, y: cy - SEAT_SIZE / 2 };

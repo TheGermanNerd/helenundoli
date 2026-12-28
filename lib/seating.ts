@@ -96,14 +96,21 @@ function nextTableName() {
   return `Tisch ${count.count + 1}`;
 }
 
+function tablesOverlap(left: { x: number; y: number }, right: { x: number; y: number }) {
+  const size = 340;
+  return left.x < right.x + size && left.x + size > right.x && left.y < right.y + size && left.y + size > right.y;
+}
+
 function nextTablePosition() {
-  const count = getDb().prepare("SELECT COUNT(*) AS count FROM seating_tables").get() as { count: number };
-  const column = count.count % 3;
-  const row = Math.floor(count.count / 3);
-  return {
-    x: 40 + column * 340,
-    y: 40 + row * 340,
-  };
+  const tables = getDb().prepare("SELECT x, y FROM seating_tables").all() as { x: number; y: number }[];
+  for (let index = 0; index < TABLE_LIMIT; index += 1) {
+    const position = {
+      x: 40 + (index % 4) * 360,
+      y: 40 + Math.floor(index / 4) * 360,
+    };
+    if (!tables.some((table) => tablesOverlap(position, table))) return position;
+  }
+  return { x: 40, y: 40 };
 }
 
 export function loadSeatingPlan(): SeatingPlan {
