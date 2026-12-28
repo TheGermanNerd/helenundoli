@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { adminTab, type AdminTab } from "@/lib/admin-tab";
 import { ADMIN_NAV_KEY } from "@/lib/legal";
+import { LegalLinks } from "@/components/legal-links";
 import { LogoutButton } from "@/components/logout-button";
 
 const adminLinks: { href: string; id: AdminTab | "seating"; label: string }[] = [
@@ -66,17 +67,20 @@ export function SideMenu({
     }
   }
 
-  const items = admin
+  const showAdminLinks = admin && signedIn;
+  const items = showAdminLinks
     ? adminLinks.map((link) => ({
         href: link.href,
         label: link.id === "photos" && pending > 0 ? `Bilder (${pending})` : link.label,
         selected: current === link.id,
       }))
-    : publicLinks.map((link) => ({
-        href: link.href,
-        label: link.label,
-        selected: linkIsCurrent(link.href, pathname, hash),
-      }));
+    : admin
+      ? []
+      : publicLinks.map((link) => ({
+          href: link.href,
+          label: link.label,
+          selected: linkIsCurrent(link.href, pathname, hash),
+        }));
 
   return (
     <>
@@ -105,44 +109,61 @@ export function SideMenu({
             <p className={`flex-1 text-center text-bronze lg:ml-4 lg:text-left ${admin ? "font-serif text-xl" : "font-script text-3xl leading-none"}`}>
               {admin ? "Admin" : "Helen & Oliver"}
             </p>
-            {signedIn ? (
-              <LogoutButton
-                label="Admin"
-                returnHome
-                className="rounded-full bg-wine px-4 py-1.5 text-sm text-paper hover:bg-wine-deep disabled:opacity-60"
-              />
-            ) : (
-              <div className="w-10" aria-hidden="true" />
-            )}
+            <div className="w-10" aria-hidden="true" />
           </div>
         </header>
 
         <div className="flex flex-1">
           <aside
-            className={`fixed bottom-0 left-0 top-16 z-40 w-64 overflow-y-auto border-r border-line bg-paper transition-transform duration-300 ease-in-out print:hidden ${
+            className={`fixed bottom-0 left-0 top-16 z-50 flex w-64 flex-col overflow-hidden border-r border-line bg-paper transition-transform duration-300 ease-in-out print:hidden ${
               isOpen ? "translate-x-0" : "-translate-x-full"
             }`}
           >
-            <nav aria-label={admin ? "Bereiche" : "Abschnitte"} className="flex h-full flex-col p-4">
-              <ul className="flex flex-col gap-2">
-                {items.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={item.selected ? "page" : undefined}
-                      onClick={() => setOpen(false)}
-                      className={`block w-full rounded-xl border px-4 py-2 text-left text-sm transition-colors ${
-                        item.selected
-                          ? "border-wine bg-wine text-paper shadow-md"
-                          : "border-line bg-paper text-ink hover:border-wine hover:bg-cream"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            {items.length > 0 ? (
+              <nav aria-label={showAdminLinks ? "Bereiche" : "Abschnitte"} className="min-h-0 flex-1 overflow-y-auto p-4">
+                <ul className="flex flex-col gap-2">
+                  {items.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={item.selected ? "page" : undefined}
+                        onClick={showAdminLinks ? undefined : () => setOpen(false)}
+                        className={`block w-full rounded-xl border px-4 py-2 text-left text-sm transition-colors ${
+                          item.selected
+                            ? "border-wine bg-wine text-paper shadow-md"
+                            : "border-line bg-paper text-ink hover:border-wine hover:bg-cream"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : (
+              <div className="min-h-0 flex-1" />
+            )}
+            <div className="shrink-0 px-4 pb-3">
+              {signedIn ? (
+                <LogoutButton
+                  label="Logoff"
+                  returnHome
+                  className="w-full rounded-full bg-wine px-4 py-2 text-sm text-paper hover:bg-wine-deep disabled:opacity-60"
+                />
+              ) : (
+                <Link
+                  href="/admin"
+                  onClick={() => setOpen(false)}
+                  className="block w-full rounded-full bg-wine px-4 py-2 text-center text-sm text-paper hover:bg-wine-deep"
+                >
+                  Admin
+                </Link>
+              )}
+            </div>
+            <LegalLinks
+              className="shrink-0 border-t border-line px-4 py-4"
+              onNavigate={() => setOpen(false)}
+            />
           </aside>
           <div className={`flex min-w-0 flex-1 flex-col print:pl-0 ${isOpen ? "lg:pl-64" : ""}`}>
             <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>

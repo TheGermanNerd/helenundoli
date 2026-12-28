@@ -22,8 +22,10 @@ export function LogoutButton({
       onClick={async () => {
         setPending(true);
         await fetch("/api/admin/logout", { method: "POST" });
-        if (returnHome) router.push("/");
-        else router.refresh();
+        if (returnHome) {
+          router.push("/");
+          router.refresh();
+        } else router.refresh();
         setPending(false);
       }}
       className={className}
