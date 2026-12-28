@@ -49,7 +49,7 @@ export default function DatenschutzPage() {
         <p>
           Wir speichern im Browser nur, was die Website zum Funktionieren braucht. Dafür ist nach § 25 Abs. 2 Nr. 2
           TDDDG keine Einwilligung nötig. Ihr könnt diese Einträge im Browser löschen. Danach fragt die Einladung wieder
-          nach dem Zugangscode, und dieser Hinweis erscheint erneut.
+          nach dem Zugangscode, dieser Hinweis erscheint erneut, und die seitliche Navigation ist wieder ausgeklappt.
         </p>
         <dl className="space-y-4">
           {storageNotes.map((entry) => (
@@ -62,8 +62,8 @@ export default function DatenschutzPage() {
           ))}
         </dl>
         <p>
-          Das Zugangs-Cookie, das Admin-Cookie, der Hinweis zum Datum und die Bestätigung dieses Hinweises stützen sich
-          auf Art. 6 Abs. 1 lit. f DSGVO. Das Spiel-Cookie setzen wir erst, wenn ihr selbst am Spiel teilnehmt. Dafür
+          Das Zugangs-Cookie, das Admin-Cookie, der Hinweis zum Datum, die Bestätigung dieses Hinweises und die
+          eingeklappte seitliche Navigation stützen sich auf Art. 6 Abs. 1 lit. f DSGVO. Das Spiel-Cookie setzen wir erst, wenn ihr selbst am Spiel teilnehmt. Dafür
           ist Art. 6 Abs. 1 lit. a DSGVO die Grundlage, weil ihr uns die Daten dafür schickt.
         </p>
       </LegalSection>

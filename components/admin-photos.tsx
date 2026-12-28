@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { formatTimestamp } from "@/lib/format";
+import { EmptyState } from "@/components/empty-state";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 type PhotoStatus = "pending" | "approved" | "rejected";
 
@@ -140,7 +142,13 @@ export function AdminPhotos({ photos, autoApprove }: { photos: AdminPhoto[]; aut
           {error}
         </p>
       ) : null}
-      {photos.length === 0 ? <p className="font-serif text-2xl text-ink-soft">Noch keine Bilder.</p> : null}
+      {photos.length === 0 ? (
+        <EmptyState
+          icon="📸"
+          title="Noch keine Bilder"
+          description="Gäste können Bilder über die Fotos-Seite hochladen und teilen."
+        />
+      ) : null}
       {photos.length > 0 ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <label className="flex items-center gap-2 text-sm">

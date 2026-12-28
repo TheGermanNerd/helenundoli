@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { isAuthenticated } from "@/lib/auth";
@@ -11,6 +10,7 @@ import { autoApproveEnabled, gallerySwitches, listPhotos } from "@/lib/photos";
 import { accessTimeoutMinutes, saveTheDateEnabled } from "@/lib/site-settings";
 import { serverUsage } from "@/lib/server-usage";
 import { AdminGame } from "@/components/admin-game";
+import { AdminFrame } from "@/components/admin-frame";
 import { AdminLogin } from "@/components/admin-login";
 import { AdminDashboard } from "@/components/admin-dashboard";
 import { adminTab } from "@/lib/admin-tab";
@@ -86,20 +86,3 @@ function requestOrigin(headerList: Headers) {
   return `${proto}://${host}`;
 }
 
-function AdminFrame({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-full">
-      <header className="sticky top-0 z-30 border-b border-gold/40 bg-linen/90 backdrop-blur-md print:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <Link href="/" className="font-script text-3xl leading-none text-bronze">
-            Helen & Oliver
-          </Link>
-          <Link href="/" className="font-serif text-[0.68rem] font-medium tracking-[0.16em] text-ink-soft uppercase hover:text-bronze">
-            Zur Einladung
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-5 py-10">{children}</main>
-    </div>
-  );
-}

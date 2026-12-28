@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { adminTab, type AdminTab } from "@/lib/admin-tab";
 import { LogoutButton } from "@/components/logout-button";
 
 export function AdminTabs({
   initialTab,
-  pending,
   rsvp,
   photos,
   game,
@@ -14,7 +14,6 @@ export function AdminTabs({
   server,
 }: {
   initialTab: AdminTab;
-  pending: number;
   rsvp: React.ReactNode;
   photos: React.ReactNode;
   game: React.ReactNode;
@@ -22,6 +21,8 @@ export function AdminTabs({
   server: React.ReactNode;
 }) {
   const [tab, setTab] = useState<AdminTab>(initialTab);
+  const pathname = usePathname();
+  const bereich = useSearchParams().get("bereich") ?? "";
 
   useEffect(() => {
     function onPopState() {
@@ -32,12 +33,16 @@ export function AdminTabs({
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  useEffect(() => {
+    if (pathname !== "/admin") return;
+    setTab(adminTab(bereich || undefined));
+  }, [pathname, bereich]);
+
   function select(next: AdminTab) {
     setTab(next);
     const query = next === "rsvp" ? "/admin" : `/admin?bereich=${next}`;
     window.history.replaceState(null, "", query);
   }
-  const photosLabel = pending > 0 ? `Bilder (${pending})` : "Bilder";
   const title =
     tab === "rsvp"
       ? "Antworten"
@@ -74,34 +79,6 @@ export function AdminTabs({
           ) : null}
           <LogoutButton />
         </div>
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-2 print:hidden" role="tablist" aria-label="Bereiche">
-        {(
-          [
-            ["rsvp", "Antworten"],
-            ["photos", photosLabel],
-            ["game", "Spiel"],
-            ["settings", "Einstellungen"],
-            ["server", "Server"],
-          ] as const
-        ).map(([value, label]) => {
-          const selected = tab === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => select(value)}
-              className={`rounded-xl border px-4 py-2 text-sm ${
-                selected ? "border-wine bg-wine text-paper" : "border-line bg-paper text-ink hover:border-wine"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
       </div>
 
       <div className="mt-8">
