@@ -54,7 +54,7 @@ export const storageNotes = [
   {
     name: ADMIN_NAV_KEY,
     where: "localStorage",
-    purpose: "Merkt sich im Verwaltungsbereich, ob die seitliche Navigation eingeklappt ist.",
+    purpose: "Merkt sich, ob die seitliche Navigation eingeklappt ist.",
     duration: "Bis die Website-Daten im Browser gelöscht werden",
   },
 ] as const satisfies readonly StorageNote[];

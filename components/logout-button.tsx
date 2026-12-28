@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function LogoutButton() {
+export function LogoutButton({
+  label = "Abmelden",
+  returnHome = false,
+  className = "rounded-xl border border-wine px-4 py-2 text-sm text-wine hover:bg-wine hover:text-paper disabled:opacity-60",
+}: {
+  label?: string;
+  returnHome?: boolean;
+  className?: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -14,12 +22,13 @@ export function LogoutButton() {
       onClick={async () => {
         setPending(true);
         await fetch("/api/admin/logout", { method: "POST" });
-        router.refresh();
+        if (returnHome) router.push("/");
+        else router.refresh();
         setPending(false);
       }}
-      className="rounded-xl border border-wine px-4 py-2 text-sm text-wine hover:bg-wine hover:text-paper disabled:opacity-60"
+      className={className}
     >
-      {pending ? "Wird abgemeldet…" : "Abmelden"}
+      {pending ? "Wird abgemeldet…" : label}
     </button>
   );
 }
